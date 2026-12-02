@@ -1,0 +1,29 @@
+CREATE TABLE applications(
+    id UUID PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    api_key_hash VARCHAR(225) UNIQUE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    application_id UUID NOT NULL REFERENCES applications(id),
+    event_type VARCHAR(100) NOT NULL,
+    user_id VARCHAR(100) NOT NULL,
+    received_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    payload JSONB
+);
+
+CREATE INDEX idx_events_application_received
+ON events(application_id, received_at DESC);
+
+ALTER TABLE events
+ADD COLUMN event_id VARCHAR(255);
+
+ALTER TABLE events
+ALTER COLUMN event_id SET NOT NULL;
+
+
+ALTER TABLE events
+ADD CONSTRAINT unique_application_event
+UNIQUE (application_id, event_id);
