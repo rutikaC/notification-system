@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { createEvent } from "../services/eventService.js";
+import { emailQueue } from "../queues/emailQueue.js";
 
 export const handleCreateEvent = async(
     req: Request,
@@ -19,6 +20,10 @@ export const handleCreateEvent = async(
         });
 
         if(result.inserted){
+            await emailQueue.add("process-event", {
+                eventId: result.event.id
+            });
+
             return res.status(202)
             .json({
                 success: true,

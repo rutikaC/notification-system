@@ -27,3 +27,13 @@ ALTER COLUMN event_id SET NOT NULL;
 ALTER TABLE events
 ADD CONSTRAINT unique_application_event
 UNIQUE (application_id, event_id);
+
+CREATE TABLE outbox_events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_record_id UUID REFERENCES events(id) UNIQUE NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending' NOT NULL,
+    attempts INTEGER DEFAULT 0 NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+    published_at TIMESTAMPTZ,
+    last_error TEXT
+);
