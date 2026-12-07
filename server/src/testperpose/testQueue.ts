@@ -1,6 +1,6 @@
 
 import { emailQueue } from "../queues/emailQueue.js";
-import { redisConnection } from "../config/redis.js";
+import { redisProducerConnection } from "../config/redis.js";
 
 const addEmailJob = async () => {
     try {
@@ -30,7 +30,7 @@ const addEmailJob = async () => {
         console.error("Error adding email job:", error);
     } finally {
         await emailQueue.close();
-        await redisConnection.quit();
+        await redisProducerConnection.quit();
     }
 };
 

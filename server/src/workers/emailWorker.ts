@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { redisConnection } from "../config/redis.js";
+import { redisWorkerConnection } from "../config/redis.js";
 
 
 const emailWorker  = new Worker(
@@ -13,7 +13,7 @@ const emailWorker  = new Worker(
         return {success: true};
     },
     {
-        connection: redisConnection
+        connection: redisWorkerConnection
     }
 );
 

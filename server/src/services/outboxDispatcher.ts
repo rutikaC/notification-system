@@ -15,6 +15,9 @@ export const dispatchPendingEvents = async() => {
                     "process-event",
                     {
                         eventId: event.event_record_id
+                    },
+                    {
+                        jobId: event.outbox_id
                     }
                 );
     

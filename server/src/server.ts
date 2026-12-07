@@ -5,7 +5,7 @@ import { connectDB } from "./config/db.js";
 dotenv.config();
 import { applicationRoutes } from "./routes/applicationRoutes.js";
 import { eventRoutes } from "./routes/eventRoutes.js";
-import { redisConnection } from "./config/redis.js";
+import { redisProducerConnection, redisWorkerConnection } from "./config/redis.js";
 const app = express();
 
 const PORT= Number(process.env.PORT )|| 500;
@@ -28,15 +28,24 @@ app.get("/", (req, res) => {
     })
 });
 
-// Redis connection
-redisConnection.on("connect", () => {
+// Redis  producer connection
+redisProducerConnection.on("connect", () => {
     console.log("Redis connected successfully!");
 });
 
-redisConnection.on("error", (error) => {
+redisProducerConnection.on("error", (error) => {
     console.log("Redis connection error:", error);
 })
 
+// redis worker
+
+redisWorkerConnection.on("connect", () => {
+    console.log("Redis connected successfully!");
+});
+
+redisWorkerConnection.on("error", (error) => {
+    console.log("Redis connection error:", error);
+})
 
 // Routes 
 app.use("/api/applications", applicationRoutes);
