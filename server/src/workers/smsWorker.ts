@@ -1,0 +1,54 @@
+import { Job, Worker } from "bullmq";
+import { redisWorkerConnection } from "../config/redis.js";
+import { getEventById } from "../services/eventService.js";
+import { createNotification } from "../services/notificationService.js";
+
+const smsWorker = new Worker(
+  "sms-queue",
+  async (job: Job) => {
+    const { eventId } = job.data;
+
+    console.log("Event ID:", eventId);
+
+    const event = await getEventById(eventId);
+
+    if (!event) {
+      throw new Error(`Event ${eventId} not found`);
+    }
+
+    const message = `New ${event.event_type} event received for user ${event.user_id}`;
+
+   
+    const result = await createNotification(
+      event.id,
+      event.user_id,
+      "sms",
+      message
+    );
+
+    if(result.created){
+        console.log("SMS notification created:", result.notification.id);
+    } else {
+        console.log("Duplicate sms notificaiton are skipped.")
+    }
+
+    return {
+      success: true,
+      notificationId: result.notification.id ?? null,
+      created: result.created
+    };
+  },
+  {
+    connection: redisWorkerConnection,
+  }
+);
+
+smsWorker.on("completed", (job: Job) => {
+  console.log(`Job ${job.id} completed!`);
+});
+
+smsWorker.on("failed", (job: Job | undefined, error: Error) => {
+  console.log(`Job ${job?.id} failed:`, error.message);
+});
+
+export default smsWorker;

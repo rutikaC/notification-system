@@ -2,7 +2,7 @@ import { Worker } from "bullmq";
 import { redisWorkerConnection } from "../config/redis.js";
 import { getEventById } from "../services/eventService.js";
 import { createNotification } from "../services/notificationService.js";
-import { getEnabledChannels } from "../services/preferencesService.js";
+
 
 const emailWorker = new Worker(
   "email-queue",
@@ -17,28 +17,26 @@ const emailWorker = new Worker(
       throw new Error(`Event ${eventId} not found`);
     }
 
-    const channels = await getEnabledChannels({userId: event.user_id});
-    console.log("Enabled channels:", channels);
+   
 
     const message = `New ${event.event_type} event received for user ${event.user_id}`;
 
-    if(channels.length === 0) {
-      console.log("No notification channels enabled for this user.")
-    }
+const result = await createNotification(
+    event.id,
+    event.user_id,
+    "email",
+    message
+);
 
-    for (const channel of channels) {
-    const notification = await createNotification(
-        event.id,
-        event.user_id,
-        channel,
-        message
-    );
-
-    console.log("Notification created:", notification.id);
+if (result.created) {
+    console.log("Email notification created:", result.notification.id);
+} else {
+    console.log("Duplicate email notification skipped.");
 }
+  
 
 
-    console.log("Event received successfully!");
+    console.log("Event notification processed successfully!");
 
     return {
       success: true,

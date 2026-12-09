@@ -18,6 +18,8 @@ export const createNotification = async (
         message
       )
       VALUES ($1, $2, $3, $4)
+      ON CONFLICT (event_record_id, channel)
+      DO NOTHING
       RETURNING *;
       `,
       [
@@ -29,6 +31,35 @@ export const createNotification = async (
     );
 
     return result.rows[0];
+  } finally {
+    client.release();
+  }
+};
+
+
+
+export const updateNotificationStatus = async (
+  notificationId: string,
+  status: string
+) => {
+  const client = await pool.connect();
+
+  try {
+    const result = await client.query(
+      `
+      UPDATE notifications
+      SET status = $1
+      WHERE id = $2
+      RETURNING *;
+      `,
+      [status, notificationId]
+    );
+
+    return result.rows[0];
+
+  } catch (error) {
+    console.log("update notification error", error);
+    throw error;
   } finally {
     client.release();
   }

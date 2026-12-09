@@ -1,4 +1,4 @@
-import { emailQueue } from "../queues/emailQueue.js";
+import { eventQueue } from "../queues/eventQueue.js";
 import { getPendingOutboxEvents } from "./outboxService.js"
 import { pool } from "../config/db.js";
 
@@ -11,7 +11,7 @@ export const dispatchPendingEvents = async() => {
 
         for(const event of events){
             try {
-                await emailQueue.add(
+                await eventQueue.add(
                     "process-event",
                     {
                         eventId: event.event_record_id
