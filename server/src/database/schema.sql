@@ -37,3 +37,26 @@ CREATE TABLE outbox_events (
     published_at TIMESTAMPTZ,
     last_error TEXT
 );
+
+
+-- notifiction table
+
+CREATE TABLE notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_record_id UUID REFERENCES events(id) NOT NULL,
+    user_id VARCHAR(100) NOT NULL,
+    channel VARCHAR(20) NOT NULL,
+    message TEXT NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending',
+    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
+
+-- norification preferences
+
+CREATE TABLE notification_preferences (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id VARCHAR(100) NOT NULL,
+    channel VARCHAR(20) NOT NULL,
+    is_enabled BOOLEAN DEFAULT TRUE,
+    UNIQUE (user_id, channel)
+);

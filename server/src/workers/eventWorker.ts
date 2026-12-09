@@ -1,0 +1,72 @@
+
+import { Worker } from "bullmq";
+import { redisWorkerConnection } from "../config/redis.js";
+
+import { emailQueue } from "../queues/emailQueue.js";
+import { pushQueue } from "../queues/pushQueue.js";
+import { smsQueue } from "../queues/smsQueue.js";
+
+import { getEventById } from "../services/eventService.js";
+import { getEnabledChannels } from "../services/preferencesService.js";
+
+export const eventWorker = new Worker(
+    "event-worker",
+    async (job) => {
+        const { eventId } = job.data;
+
+        console.log("Processing event:", eventId);
+
+        const event = await getEventById(eventId);
+
+        if (!event) {
+            throw new Error(`Event ${eventId} not found`);
+        }
+
+   
+        const channels = await getEnabledChannels({
+            userId: event.user_id
+        });
+
+        console.log("Enabled channels:", channels);
+
+        if (channels.length === 0) {
+            console.log("No notification channels enabled.");
+            return { success: true, jobsAdded: 0 };
+        }
+
+        let jobsAdded = 0;
+
+        for (const channel of channels) {
+            if (channel === "email") {
+                await emailQueue.add("send-email", { eventId });
+                jobsAdded++;
+            } 
+            else if (channel === "push") {
+                await pushQueue.add("send-push", { eventId });
+                jobsAdded++;
+            } 
+            else if (channel === "sms") {
+                await smsQueue.add("send-sms", { eventId });
+                jobsAdded++;
+            }
+        }
+
+        console.log(`${jobsAdded} notification jobs added successfully.`);
+
+        return {
+            success: true,
+            jobsAdded
+        };
+    },
+    {
+        connection: redisWorkerConnection
+    }
+);
+
+eventWorker.on("completed", (job) => {
+    console.log(`Event job ${job.id} completed!`);
+});
+
+eventWorker.on("failed", (job, error) => {
+    console.log(`Event job ${job?.id} failed:`, error.message);
+});

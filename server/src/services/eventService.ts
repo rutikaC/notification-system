@@ -74,3 +74,22 @@ export const createEvent = async ({
         client.release();
     }
 };
+
+
+
+export const getEventById = async(eventId:string) => {
+    try {
+        const result = await pool.query(
+            `
+            SELECT * FROM events
+            WHERE id = $1
+            `,
+            [eventId]
+        )
+
+        return result.rows[0] || null;
+    } catch (error) {
+        console.log("get event by id error", error);
+        throw error;
+    }
+}
