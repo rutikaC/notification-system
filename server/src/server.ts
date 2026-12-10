@@ -1,11 +1,12 @@
 import express from "express";
 import dotenv from "dotenv"
+dotenv.config();
 import cors from "cors"
 import { connectDB } from "./config/db.js";
-dotenv.config();
 import { applicationRoutes } from "./routes/applicationRoutes.js";
 import { eventRoutes } from "./routes/eventRoutes.js";
 import { redisProducerConnection, redisWorkerConnection } from "./config/redis.js";
+import "./config/email.js"
 const app = express();
 
 const PORT= Number(process.env.PORT )|| 500;

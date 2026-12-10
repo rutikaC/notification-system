@@ -60,3 +60,12 @@ CREATE TABLE notification_preferences (
     is_enabled BOOLEAN DEFAULT TRUE,
     UNIQUE (user_id, channel)
 );
+
+
+-- user table 
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id VARCHAR(100) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
