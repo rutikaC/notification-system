@@ -7,6 +7,7 @@ import { applicationRoutes } from "./routes/applicationRoutes.js";
 import { eventRoutes } from "./routes/eventRoutes.js";
 import { redisProducerConnection, redisWorkerConnection } from "./config/redis.js";
 import "./config/email.js"
+import "./workers/emailWorker.js";
 const app = express();
 
 const PORT= Number(process.env.PORT )|| 500;

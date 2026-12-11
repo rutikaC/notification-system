@@ -30,7 +30,28 @@ export const createNotification = async (
       ]
     );
 
-    return result.rows[0];
+    if(result.rows.length > 0){
+      return{
+        created: true,
+        notification: result.rows[0]
+      }
+    }
+
+
+    const existing = await client.query(`
+        SELECT * 
+        FROM notifications
+        WHERE event_record_id = $1
+        AND channel = $2;
+        `,
+      [eventRecordId, channel]
+    );
+
+     return{
+      created: false,
+      notification: existing.rows[0]
+     };
+     
   } finally {
     client.release();
   }
