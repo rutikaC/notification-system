@@ -7,10 +7,21 @@ import { applicationRoutes } from "./routes/applicationRoutes.js";
 import { eventRoutes } from "./routes/eventRoutes.js";
 import { redisProducerConnection, redisWorkerConnection } from "./config/redis.js";
 import "./config/email.js"
+import "./workers/eventWorker.js"
 import "./workers/emailWorker.js";
+import "./workers/inAppWorker.js";
+import "./workers/outboxWorker.js"
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+import { setIO } from "./config/socket.js";
+
+
+
+
 const app = express();
 
 const PORT= Number(process.env.PORT )|| 500;
+
 
 // middlewares 
 app.use(express.json());
@@ -29,6 +40,37 @@ app.get("/", (req, res) => {
         message:"Server is runing..."
     })
 });
+
+
+// socket connecion
+const server = createServer(app);
+
+const io = new Server(server,{
+    cors:{
+        origin:"*",
+        methods: ["GET", "POST"]
+    }
+});
+
+setIO(io);
+
+io.on("connection", (socket) =>{
+    console.log("Client connected:", socket.id);
+
+    socket.on("join-room", (userId: string) => {
+        const roomName = `user_${userId}`;
+        socket.join(roomName);
+
+        console.log(`Socket ${socket.id} joined room ${roomName}`);
+    });
+
+    socket.on("disconnect", () => {
+        console.log("User disconnected:", socket.id);
+    })
+})
+
+
+
 
 // Redis  producer connection
 redisProducerConnection.on("connect", () => {
@@ -55,6 +97,6 @@ app.use("/api/events", eventRoutes)
 
 
 // app listen 
-app.listen(PORT , () => {
+server.listen(PORT , () => {
     console.log(`app is runing on ${PORT}`);
 });

@@ -10,6 +10,7 @@ import { getUserById } from "../services/userService.js";
 import { sendEmail } from "../services/emailService.js";
 
 
+
 console.log("Email worker file loaded!");
 const emailWorker = new Worker(
   "email-queue",
@@ -55,11 +56,14 @@ const emailWorker = new Worker(
       return { success: true, skipped: true };
     }
 
+  
+
     try {
       await sendEmail(
         user.email,
         `New ${event.event_type}`,
-        message
+        event.event_type,
+        event.user_id
       );
 
       await updateNotificationStatus(

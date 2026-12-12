@@ -69,3 +69,14 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+
+-- device token
+
+CREATE TABLE device_tokens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id VARCHAR(100) NOT NULL,
+    token TEXT NOT NULL UNIQUE,
+    platform VARCHAR(20),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);

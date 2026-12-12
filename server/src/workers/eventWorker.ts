@@ -5,10 +5,15 @@ import { redisWorkerConnection } from "../config/redis.js";
 import { emailQueue } from "../queues/emailQueue.js";
 import { pushQueue } from "../queues/pushQueue.js";
 import { smsQueue } from "../queues/smsQueue.js";
+import { inAppQueue } from "../queues/inAppQueue.js";
 
 import { getEventById } from "../services/eventService.js";
 import { getEnabledChannels } from "../services/preferencesService.js";
+
+
+
 console.log("Starting Event Worker...");
+
 export const eventWorker = new Worker(
     "event-queue",
     
@@ -39,6 +44,7 @@ export const eventWorker = new Worker(
         let jobsAdded = 0;
 
         for (const channel of channels) {
+              console.log("Processing channel:", channel);
             if (channel === "email") {
                 await emailQueue.add("send-email", { eventId });
                 jobsAdded++;
@@ -50,8 +56,12 @@ export const eventWorker = new Worker(
             else if (channel === "sms") {
                 await smsQueue.add("send-sms", { eventId });
                 jobsAdded++;
+            }else if(channel === "in_app"){
+                await inAppQueue.add("send-in-app", {eventId});
+                jobsAdded++;
             }
         }
+        console.log("DEBUG - Enabled channels:", channels);
 
         console.log(`${jobsAdded} notification jobs added successfully.`);
 

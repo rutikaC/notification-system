@@ -6,7 +6,8 @@ const testEmail = async () => {
         const result = await sendEmail(
             "your_email@gmail.com",
             "NotifyFlow Email Test",
-            "Hello! This is a test email sent using Nodemailer from NotifyFlow."
+            "Hello! This is a test email sent using Nodemailer from NotifyFlow.",
+            "user_103"
         );
 
         console.log("Email sent successfully!");

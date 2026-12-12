@@ -1,6 +1,6 @@
 import { dispatchPendingEvents } from "../services/outboxDispatcher.js"
 import { pool  } from "../config/db.js";
-import { emailQueue } from "../queues/emailQueue.js";
+import { eventQueue } from "../queues/eventQueue.js";
 
 const testDispatcher = async() => {
     try {
@@ -15,7 +15,7 @@ const testDispatcher = async() => {
     } catch (error) {
         console.log("Test failed", error);
     }finally{
-        await emailQueue.close();
+        await eventQueue.close();
         await pool.end();
     }
 }
