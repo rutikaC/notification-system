@@ -1,5 +1,9 @@
 node_modules/
 dist/
 .env
+<<<<<<< HEAD
 src/config/firebase-services-account.jsonsrc/config/firebase-services-account.json
 src/config/firebase-services-account.json
+=======
+server/src/config/firebase-services-account.json
+>>>>>>> 6f6ff91 (Remove Firebase service account credentials)
