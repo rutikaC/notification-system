@@ -14,7 +14,7 @@ import "./workers/outboxWorker.js"
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { setIO } from "./config/socket.js";
-
+import "./config/firebase.js"
 
 
 
