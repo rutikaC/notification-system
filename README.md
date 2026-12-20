@@ -1,84 +1,96 @@
-# Notification-System
+# 🔔 Notification-System
 
-A backend notification system built with **Node.js, TypeScript, Express, PostgreSQL, Redis, and BullMQ**. It processes events and delivers notifications through multiple channels, including Email, SMS, Push, and In-App notifications.
+A multi-channel notification backend built with **Node.js, TypeScript, Express.js, PostgreSQL, Redis, and BullMQ**. It enables applications to send notifications through Email, SMS, Push, and In-App channels.
 
-## Features
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-22-green?logo=node.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5-blue?logo=typescript" />
+  <img src="https://img.shields.io/badge/Express.js-Backend-black?logo=express" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-blue?logo=postgresql" />
+  <img src="https://img.shields.io/badge/Redis-Queue-red?logo=redis" />
+  <img src="https://img.shields.io/badge/Docker-Containerized-blue?logo=docker" />
+</p>
 
-- **Event Management:** Accepts and processes notification events through REST APIs.
-- **Multi-Channel Notifications:** Supports Email, SMS, Push, and In-App notifications.
-- **Background Processing:** Uses BullMQ and Redis to process notification jobs asynchronously.
-- **Event-Driven Architecture:** Uses an event queue and worker-based processing.
-- **Outbox Pattern:** Stores events in PostgreSQL before dispatching them to background queues.
-- **Notification Preferences:** Supports user-specific channel preferences.
-- **Real-Time Notifications:** Uses Socket.IO for in-app notifications.
-- **Email Integration:** Sends emails using Nodemailer and SMTP.
-- **SMS Integration:** Uses Twilio for SMS delivery.
-- **Push Notifications:** Integrates Firebase Cloud Messaging.
-- **Validation:** Uses Zod for request validation.
-- **Docker Support:** Runs the backend in a production-oriented Docker container.
+## ✨ Features
 
-## Tech Stack
+- 📩 **Email Notifications** – Send emails using Nodemailer and SMTP.
+- 📱 **SMS Notifications** – Deliver SMS using Twilio.
+- 🔔 **Push Notifications** – Send push notifications using Firebase Cloud Messaging.
+- 💬 **In-App Notifications** – Real-time notifications using Socket.IO.
+- ⚙️ **Background Jobs** – Process notifications asynchronously using BullMQ and Redis.
+- 👤 **User Preferences** – Manage notification preferences for different channels.
+- 📦 **Event Management** – Accept, validate, and process application events.
+- 🗄️ **Database Integration** – Store events and notification records in PostgreSQL.
+- 🐳 **Docker Support** – Containerized backend deployment.
+
+## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Node.js | JavaScript runtime |
-| TypeScript | Type-safe development |
+| Node.js | Runtime environment |
+| TypeScript | Backend development |
 | Express.js | REST API |
-| PostgreSQL | Persistent data storage |
-| Redis | Queue and job management |
+| PostgreSQL | Database |
+| Redis | Queue management |
 | BullMQ | Background job processing |
 | Socket.IO | Real-time communication |
-| Nodemailer | Email notifications |
-| Twilio | SMS notifications |
+| Nodemailer | Email delivery |
+| Twilio | SMS delivery |
 | Firebase Admin SDK | Push notifications |
 | Zod | Request validation |
 | Docker | Containerization |
 
-## Architecture
+## 🏗️ System Architecture
 
 ```text
-                 Client / Application
-                         |
-                         v
-                    Express API
-                         |
-                         v
-                  Event Validation
-                         |
-                         v
-                    PostgreSQL
-                  /             \
-              Events         Outbox Events
-                                |
-                                v
-                         Outbox Dispatcher
-                                |
-                                v
-                          Redis / BullMQ
-                                |
-                                v
-                           Event Worker
-                                |
-                         User Preferences
-                                |
-              +-----------------+-----------------+
-              |                 |                 |
-          Email Queue       SMS Queue         Push Queue
-              |                 |                 |
-          Email Worker      SMS Worker       Push Worker
-              |                 |                 |
-          Nodemailer          Twilio        Firebase FCM
+             Client Application
+                     |
+                     v
+                Express API
+                     |
+                     v
+              Event Validation
+                     |
+                     v
+                PostgreSQL
+                     |
+                     v
+             Outbox Dispatcher
+                     |
+                     v
+               Redis + BullMQ
+                     |
+                     v
+                Event Worker
+                     |
+                     v
+             User Preferences
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+       Email       SMS        Push
+       Queue      Queue       Queue
+          |          |          |
+          v          v          v
+       Email       SMS       Push
+       Worker     Worker     Worker
+          |          |          |
+          v          v          v
+     Nodemailer   Twilio    Firebase
 
-                         In-App Queue
-                              |
-                         In-App Worker
-                              |
-                           Socket.IO
-                              |
-                         Connected Users
+                     |
+                     v
+                In-App Queue
+                     |
+                     v
+                In-App Worker
+                     |
+                     v
+                  Socket.IO
 ```
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 notification-system/
@@ -101,26 +113,24 @@ notification-system/
     ├── Dockerfile
     ├── docker-compose.yml
     ├── package.json
-    ├── package-lock.json
     └── tsconfig.json
 ```
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
-Make sure you have installed:
-
-- Node.js 22 or later
+- Node.js 22+
 - npm
 - PostgreSQL
 - Redis
-- Docker Desktop (for Docker deployment)
+- Docker Desktop (for containerized deployment)
 
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/rutikaC/notification-system.git
+
 cd notification-system/server
 ```
 
@@ -151,39 +161,33 @@ SMTP_PORT=587
 SMTP_USER=your_email
 SMTP_PASS=your_email_app_password
 
-TWILIO_ACCOUNT_SID=your_twilio_account_sid
-TWILIO_AUTH_TOKEN=your_twilio_auth_token
-TWILIO_PHONE_NUMBER=your_twilio_phone_number
+TWILIO_ACCOUNT_SID=your_account_sid
+TWILIO_AUTH_TOKEN=your_auth_token
+TWILIO_PHONE_NUMBER=your_phone_number
 
 FIREBASE_SERVICE_ACCOUNT_PATH=./src/config/firebase-services-account.json
 ```
 
-Add your Firebase service-account JSON file locally at the configured path. Never commit this file or your credentials to GitHub.
+Add your Firebase service-account JSON file locally at the configured path. Never commit credentials or service-account files to GitHub.
 
-### 4. Run the Development Server
+### 4. Start Development Server
 
 ```bash
 npm run dev
 ```
 
-### 5. Build and Run in Production Mode
+### 5. Build and Start Production Server
 
 ```bash
 npm run build
 npm start
 ```
 
-## Docker Deployment
+## 🐳 Docker Deployment
 
-The backend can be built and run using Docker Compose.
+The backend supports Docker-based deployment using Docker Compose.
 
-### 1. Configure Environment Variables
-
-Create the `server/.env` file with your database, Redis, SMTP, Twilio, and other required configuration.
-
-For the current Docker Compose setup, PostgreSQL and Redis run in separate containers. The backend connects to them using `host.docker.internal`.
-
-### 2. Build and Start the Container
+### Build and Start
 
 Run inside the `server` directory:
 
@@ -191,33 +195,33 @@ Run inside the `server` directory:
 docker compose up -d --build
 ```
 
-### 3. Check Running Containers
+### Check Running Containers
 
 ```bash
 docker ps
 ```
 
-### 4. View Backend Logs
+### View Backend Logs
 
 ```bash
 docker logs notification-system
 ```
 
-### 5. Stop the Backend
+### Stop Backend
 
 ```bash
 docker compose down
 ```
 
-## API Health Check
+## 🔍 API Health Check
 
-Once the backend is running, visit:
+Once the backend is running, access:
 
 ```text
 http://localhost:5001
 ```
 
-Expected response:
+**Expected Response:**
 
 ```json
 {
@@ -226,11 +230,9 @@ Expected response:
 }
 ```
 
-
-## Author
+## 👩‍💻 Author
 
 **Rutika Chavhan**
 
-GitHub: [rutikaC](https://github.com/rutikaC)
-
-Project Repository: [Notification-System](https://github.com/rutikaC/notification-system)
+- GitHub: [@rutikaC](https://github.com/rutikaC)
+- Project: [Notification-System](https://github.com/rutikaC/notification-system)
