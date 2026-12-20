@@ -2,6 +2,11 @@ import { Job, Worker } from "bullmq";
 import { redisWorkerConnection } from "../config/redis.js";
 import { getEventById } from "../services/eventService.js";
 import { createNotification } from "../services/notificationService.js";
+import { getUserById } from "../services/userService.js";
+import { sendSMS } from "../services/smsService.js";
+import { updateNotificationStatus } from "../services/notificationService.js";
+
+
 
 const smsWorker = new Worker(
   "sms-queue",
@@ -16,6 +21,16 @@ const smsWorker = new Worker(
       throw new Error(`Event ${eventId} not found`);
     }
 
+    const user = await getUserById(event.user_id);
+
+    if(!user || !user.phone){
+      throw new Error(
+        `Phone number not found for user ${event.user_id}`
+      );
+    }
+
+
+
     const message = `New ${event.event_type} event received for user ${event.user_id}`;
 
    
@@ -26,11 +41,26 @@ const smsWorker = new Worker(
       message
     );
 
-    if(result.created){
-        console.log("SMS notification created:", result.notification.id);
-    } else {
-        console.log("Duplicate sms notificaiton are skipped.")
+     if (result.notification.status === "sent") {
+      console.log("SMS already sent. Skipping...");
+
+      return {
+        success: true,
+        skipped: true,
+      };
     }
+
+    const smsResult = await sendSMS(user.phone, message);
+
+    console.log("Sms accepted by Twilio:", smsResult.sid);
+
+    await updateNotificationStatus(
+      result.notification.id,
+      "sent"
+    );
+
+    console.log('SMS notification status updated to sent');
+ 
 
     return {
       success: true,

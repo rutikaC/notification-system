@@ -9,6 +9,8 @@ import { redisProducerConnection, redisWorkerConnection } from "./config/redis.j
 import "./config/email.js"
 import "./workers/eventWorker.js"
 import "./workers/emailWorker.js";
+import "./workers/pushWorker.js"
+import "./workers/smsWorker.js"
 import "./workers/inAppWorker.js";
 import "./workers/outboxWorker.js"
 import { createServer } from "node:http";

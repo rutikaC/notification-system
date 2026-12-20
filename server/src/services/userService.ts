@@ -9,6 +9,7 @@ export const getUserById = async(userId: string) => {
             `,
         [userId]);
 
+    
         return result.rows[0];
     } catch (error) {
         console.log("getUserById error", error);
