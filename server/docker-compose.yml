@@ -1,0 +1,32 @@
+name: notification-system
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: notification-system-backend
+    container_name: notification-system
+
+    restart: unless-stopped
+
+    ports:
+      - "5001:5001"
+
+    env_file:
+      - .env
+
+    environment:
+      PORT: 5001
+      DB_HOST: host.docker.internal
+      DB_PORT: 5433
+      REDIS_HOST: host.docker.internal
+      REDIS_PORT: 6379
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase_service_account
+
+    volumes:
+      - ./src/config/firebase-services-account.json:/run/secrets/firebase_service_account:ro
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

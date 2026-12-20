@@ -1,9 +1,17 @@
-import { initializeApp, cert } from "firebase-admin/app";
-import  ServiceAccount  from "./firebase-services-account.json" with {type:"json"};
 
+import { initializeApp, cert } from "firebase-admin/app";
+import { readFileSync } from "node:fs";
+
+const serviceAccountPath =
+    process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
+    "./src/config/firebase-services-account.json";
+
+const serviceAccount = JSON.parse(
+    readFileSync(serviceAccountPath, "utf8")
+);
 
 const firebaseApp = initializeApp({
-    credential: cert(ServiceAccount as Parameters<typeof cert>[0]),
+    credential: cert(serviceAccount),
 });
 
 export default firebaseApp;
